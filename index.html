@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>MBK Faucet</title>
+  </head>
+  <body>
+    <h2>💧 MBK Faucet</h2>
+
+    <button onclick="connectWallet()">🔌 Connect MetaMask</button>
+    <p id="wallet">Chưa kết nối</p>
+
+    <hr />
+
+    <button onclick="claim()">🎁 Nhận token</button>
+
+    <p id="status"></p>
+
+    <!-- ethers -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js"></script>
+
+    <script>
+      let provider, signer, contract;
+
+      // 🔥 CONTRACT CỦA BẠN
+      const contractAddress = "0xD1Fdb879AecBa344680933D6DB1B3d4D5286F14f";
+
+      // ABI
+      const abi = ["function claim() public returns (bool)"];
+
+      // 🔌 CONNECT
+      async function connectWallet() {
+        if (!window.ethereum) {
+          alert("❌ Chưa cài MetaMask!");
+          return;
+        }
+
+        try {
+          provider = new ethers.BrowserProvider(window.ethereum);
+
+          await window.ethereum.request({
+            method: "eth_requestAccounts",
+          });
+
+          signer = await provider.getSigner();
+
+          const address = await signer.getAddress();
+
+          document.getElementById("wallet").innerText = "Ví: " + address;
+
+          contract = new ethers.Contract(contractAddress, abi, signer);
+        } catch (err) {
+          console.log(err);
+          alert("❌ Lỗi connect!");
+        }
+      }
+
+      // 🎁 CLAIM
+      async function claim() {
+        try {
+          if (!contract) {
+            alert("❗ Connect MetaMask trước!");
+            return;
+          }
+
+          document.getElementById("status").innerText = "Đang nhận...";
+
+          const tx = await contract.claim();
+          await tx.wait();
+
+          document.getElementById("status").innerText = "✅ Nhận thành công!";
+        } catch (err) {
+          console.log(err);
+          document.getElementById("status").innerText = "❌ " + err.message;
+        }
+      }
+    </script>
+  </body>
+</html>
